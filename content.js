@@ -281,6 +281,18 @@ async function handleAcceptedSubmission() {
         if (codeElements.length > 0) {
             code = codeElements[codeElements.length - 1].textContent || codeElements[codeElements.length - 1].innerText;
             console.log("Extracted from code tags:", code.length, "characters");
+            // Strip any leading line numbers that LeetCode might render, e.g.:
+            // "1class", "10 class", "10 | class", "10: class"
+            code = code
+                .split('\n')
+                .map(line => {
+                    // First remove leading digits (with optional spaces)
+                    let cleaned = line.replace(/^\s*\d+/, '');
+                    // Then remove an optional leading '|' or ':' plus spaces
+                    cleaned = cleaned.replace(/^\s*[\|\:]\s*/, '');
+                    return cleaned;
+                })
+                .join('\n');
         }
     }
     
